@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>商品信息列表</title>
+</head>
+<body>
+<span>网上商店首页</span>
+<a href="/demo/public/login.html">登录</a>
+<div id="table-wrap">
+    <table>
+        <thead>
+        <tr>
+            <th class="col-id">编号</th>
+            <th class="col-name">商品名称</th>
+            <th class="col-price">销售单价</th>
+            <th class="col-stock">库存</th>
+            <th class="col-category">分类</th>
+            <th class="col-status">状态</th>
+            <th class="col-date">生产日期</th>
+        </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+    </table>
+    <div id="page-bar"></div>
+</div>
+
+<script src="../js/axios.min.js"></script>
+<script src="../js/common.js"></script>
+
+<script>
+
+    function $(id) {
+        return document.getElementById(id);
+    }
+
+    /**
+     * 方式1：JS直接赋值模拟数据，纯内存，无网络请求
+     */
+    // function loadDataMock() {
+    //     // 模拟分页返回（写死第一页数据用于演示）
+    //     return {
+    //         pageNo: 1,
+    //         pageSize: 5,
+    //         totalCount: 22,
+    //         totalPage: 5,
+    //         list: [
+    //             { id: 1, name: "纯棉毛巾", price: 14.10, stock: 100, prodate: "2025-02-02", category: "日用", status: "上架" },
+    //             { id: 2, name: "不锈钢水杯", price: 35.50, stock: 86, prodate: "2025-02-05", category: "日用", status: "上架" },
+    //             { id: 3, name: "收纳整理箱", price: 49.00, stock: 45, prodate: "2025-03-18", category: "日用", status: "上架" },
+    //             { id: 4, name: "洗洁精1kg", price: 12.80, stock: 200, prodate: "2025-03-22", category: "日用", status: "上架" },
+    //             { id: 5, name: "防滑拖鞋", price: 25.90, stock: 156, prodate: "2025-04-01", category: "日用", status: "上架" }
+    //         ],
+    //         prevPage: 1,
+    //         nextPage: 2
+    //     };
+    // }
+
+    /**
+     * 方式2：读取服务端静态 item.json
+     * @returns {Promise<PageResult|null>}
+     */
+    // async function loadDataJson(pageNo) {
+    //     try {
+    //         // 1. axios发起GET请求读取本地json文件，参数仅是模拟
+    //         const resp = await axios.get("./item.json", {
+    //             params: { pageNo: pageNo, pageSize: 5 }
+    //         });
+    //         // 2. 获取后端统一格式响应体 {code,msg,data}
+    //         const res = resp.data;
+    //
+    //         // 3. 业务状态码判断：非200代表业务失败，弹窗提示，返回null
+    //         if (res.code !== 200) {
+    //             alert(res.msg);
+    //             return null;
+    //         }
+    //         // 4. 业务成功，返回data内的分页结果对象
+    //         return res.data;
+    //
+    //     } catch (err) {
+    //         // 5. 捕获网络异常、文件读取失败等异常
+    //         console.error("读取本地json失败", err);
+    //         alert("读取本地JSON异常");
+    //         // 6. 异常场景同样返回null，统一失败出口，上层不需要reject捕获
+    //         return null;
+    //     }
+    // }
+
+    /**
+     * 方式3：请求Servlet后端接口获取分页商品数据
+     * @param {number} pageNo 要查询的页码
+     * @returns {Promise<PageResult|null>} Promise兑现结果：分页对象 / 失败返回null
+     * @note 接口接收GET参数 pageNo、pageSize；由后端完成数据库分页逻辑
+     */
+    // 参考《5.1 Ajax.pptx - 03从 js 对象中读取数据》
+    async function loadDataServlet(pageNo) {
+        try {
+            // axios发起GET请求，传递分页参数给Servlet
+
+            // 获取后端返回统一响应 {code, msg, data}
+
+            // 业务码校验：业务处理失败，弹窗提示，返回null
+
+            // 业务成功，返回data中的分页结果对象
+
+        } catch (err) {
+            // 捕获网络错误、跨域、404、500等请求层面异常
+            console.error("访问servlet异常", err);
+            alert("访问后端接口异常");
+            // 异常统一返回null，上层仅用await + if(!page)判断，无需外层try‑catch
+            return null;
+        }
+    }
+
+    /**
+     * 渲染表格主体
+     * @param {Array} itemList
+     */
+    // 参考《5.1 Ajax.pptx - 03从 js 对象中读取数据》,
+    function renderTable(itemList) {
+
+    }
+
+    /**
+     * 页面加载总入口
+     * @param {number} pageNo
+     */
+    // 参考《5.1 Ajax.pptx - 03从 js 对象中读取数据》
+    async function loadPage(pageNo) {
+        // 从 Servlet 接口读取数据
+
+        // 数据加载失败处理
+
+        // 渲染表格
+
+        // 渲染分页栏
+
+    }
+
+    // 加载渲染第1页
+    loadPage(1);
+
+</script>
+</body>
+</html>

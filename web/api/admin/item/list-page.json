@@ -1,0 +1,53 @@
+{
+  "code" : 200,
+  "msg" : "分页查询商品列表成功",
+  "data" : {
+    "pageNo" : 1,
+    "pageSize" : 5,
+    "totalCount" : 20,
+    "list" : [ {
+      "id" : 1,
+      "name" : "纯棉毛巾",
+      "price" : 16.10,
+      "stock" : 100,
+      "prodate" : "2025-02-02",
+      "category" : "日用",
+      "status" : "上架"
+    }, {
+      "id" : 2,
+      "name" : "不锈钢水杯",
+      "price" : 35.50,
+      "stock" : 86,
+      "prodate" : "2025-02-05",
+      "category" : "日用",
+      "status" : "上架"
+    }, {
+      "id" : 3,
+      "name" : "收纳整理箱",
+      "price" : 49.00,
+      "stock" : 45,
+      "prodate" : "2025-03-18",
+      "category" : "日用",
+      "status" : "上架"
+    }, {
+      "id" : 4,
+      "name" : "洗洁精1kg",
+      "price" : 12.80,
+      "stock" : 200,
+      "prodate" : "2025-03-22",
+      "category" : "日用",
+      "status" : "上架"
+    }, {
+      "id" : 5,
+      "name" : "防滑拖鞋",
+      "price" : 25.90,
+      "stock" : 156,
+      "prodate" : "2025-04-01",
+      "category" : "日用",
+      "status" : "上架"
+    } ],
+    "prevPage" : 1,
+    "totalPage" : 4,
+    "nextPage" : 2
+  }
+}

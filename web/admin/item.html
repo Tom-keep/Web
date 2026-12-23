@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>商品管理</title>
+    <style>
+    </style>
+</head>
+<body>
+
+<div id="top-menu"></div>
+
+<h2>商品信息管理</h2>
+<button onclick="openAdd()">新增商品</button>
+<hr>
+
+<!-- 商品信息分页浏览 -->
+<div id="table-wrap">
+    <table>
+        <thead>
+        <tr>
+            <th>编号</th>
+            <th>商品名称</th>
+            <th>销售单价</th>
+            <th>库存</th>
+            <th>分类</th>
+            <th>状态</th>
+            <th>生产日期</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+    </table>
+    <div id="page-bar"></div>
+</div>
+
+<!-- 详情静态框架：骨架写在HTML，JS仅填充数据 -->
+<div id="item-view" style="display: none;">
+    <h3>商品详情</h3>
+    <div><span>编号：</span><span id="view-id"></span></div>
+    <div><span>商品名称：</span><span id="view-name"></span></div>
+    <div><span>销售单价：</span><span id="view-price"></span></div>
+    <div><span>库存数量：</span><span id="view-stock"></span></div>
+    <div><span>商品分类：</span><span id="view-category"></span></div>
+    <div><span>上架状态：</span><span id="view-status"></span></div>
+    <div><span>生产日期：</span><span id="view-prodate"></span></div>
+    <div>
+        <button onclick="closeView()">返回列表</button>
+    </div>
+</div>
+
+<!-- 新增编辑弹窗 -->
+<div id="form-box" style="display:none;">
+    <h3 id="form-title">新增商品</h3>
+    <form id="item-form">
+        <input type="hidden" name="id">
+        <div>
+            <span>商品名称：</span>
+            <input type="text" name="name">
+        </div>
+        <div>
+            <span>销售单价：</span>
+            <input type="text" name="price" placeholder="例：59.90">
+        </div>
+        <div>
+            <span>库存数量：</span>
+            <input type="text" name="stock">
+        </div>
+        <div>
+            <span>商品分类：</span>
+            <select name="category">
+                <option value="">请选择分类</option>
+                <option value="日用">日用</option>
+                <option value="食品">食品</option>
+                <option value="文具">文具</option>
+            </select>
+        </div>
+        <div>
+            <span>上架状态：</span>
+            <label>
+                <input type="radio" name="status" value="上架"> 上架
+            </label>
+            <label>
+                <input type="radio" name="status" value="下架"> 下架
+            </label>
+        </div>
+        <div>
+            <span>生产日期：</span>
+            <input type="date" name="prodate">
+        </div>
+        <div>
+            <button type="button" onclick="handleSave()">提交</button>
+            <button type="button" onclick="closeForm()">取消</button>
+        </div>
+    </form>
+</div>
+
+<script src="../js/axios.min.js"></script>
+<script src="../js/common.js"></script>
+<script>
+    // ===================== 1. 页面基础列表加载（最先执行的核心入口查询） =====================
+    // ==== 分页加载商品列表 ====
+    async function loadPage(pageNo) {
+        try {
+            // 1.请求分页商品数据
+
+            // 2.业务码校验，失败直接返回
+
+            // 3.循环生成表格行
+
+            // 4.渲染分页按钮
+
+            // 5. 显示列表
+
+        } catch (err) {
+
+        }
+    }
+
+    // ===================== 2. 列表操作：查看详情 =====================
+    // ==== 打开商品详情页面 ====
+    async function openView(id) {
+        try {
+            // 根据id查询商品详情
+
+            // 逐个给详情DOM赋值
+
+            // 切换详情视图
+
+        } catch (err) {
+
+        }
+    }
+
+    // ==== 关闭商品详情页面 ====
+    function closeView() {
+
+    }
+
+    // ===================== 3. 新增/编辑表单弹窗（成对开闭放一起） =====================
+    // ==== 打开新增商品弹窗 ====
+    function openAdd() {
+
+    }
+
+    // ==== 打开编辑商品弹窗 ====
+    async function openEdit(id) {
+        try {
+            // 根据id查询单条商品
+
+            // 业务失败：提示、直接退出
+
+            // 表单赋值回填
+
+            // 回显单选框状态
+
+            // 切换编辑弹窗视图
+
+        } catch (err) {
+
+        }
+    }
+
+    // ==== 关闭新增/编辑弹窗 ====
+    function closeForm() {
+
+    }
+
+    // ===================== 4. 数据写操作：保存、删除（修改后端数据） =====================
+    // ==== 保存（新增/修改）====
+    async function handleSave() {
+        // 1.提取表单元素参数值
+
+        // 2.非空校验
+
+        // 3.价格校验：正数，最多两位小数
+
+        // 4.库存校验：非负整数
+
+        // 5.根据ID是否有值判断新增还是修改（用以复用表单界面）
+
+        try {
+            // 6.1 提交密码更新请求
+
+            // 6.2 业务失败提示
+
+            // 6.3 业务成功：提示、关闭弹窗、刷新列表
+
+        } catch (err) {
+
+        }
+    }
+
+    // ==== 删除指定商品 ====
+    async function handleDelete(id) {
+        // 二次确认弹窗
+        try {
+            // 组装删除参数发起post请求
+
+            // 业务失败:提示、退出
+
+            // 成功:提示，重新加载数据
+
+        } catch (err) {
+
+        }
+    }
+
+    // ===================== 页面初始化入口（脚本最底部） =====================
+    // 页面加载完成初始化菜单与第一页列表
+    renderTopMenu();
+    loadPage(1);
+
+</script>
+</body>
+</html>

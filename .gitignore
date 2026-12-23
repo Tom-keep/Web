@@ -1,0 +1,37 @@
+
+#以下部分经过查询git指令以及询问AI
+
+# Java 编译文件
+*.class
+
+# IDEA 编译和部署输出
+/out/
+
+# 日志文件(本次实验未用到)
+*.log
+
+# 环境变量(本次实验未用到)
+.env
+
+# 本地数据库配置，包含密码
+/src/c3p0-config.xml
+
+# 忽略 IDEA 本地配置
+.idea/
+*。iml
+
+## 保留项目运行需要的 IDEA 配置,方便队友直接使用 IDEA 打开项目(本次不采用)
+#!/.idea/modules.xml
+#!/.idea/misc.xml
+#!/.idea/encodings.xml
+#!/.idea/libraries/
+#!/.idea/artifacts/
+
+# 操作系统生成的文件
+.DS_Store
+Thumbs.db
+
+
+#用 git check-ignore -v src/c3p0-config.xml out/ .idea/workspace.xml检查是否排除文件
+
+

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理</title>
+</head>
+<body>
+<div id="top-menu"></div>
+<h2>用户信息管理</h2>
+<button onclick="openAdd()">新增用户</button>
+<hr>
+
+<!-- 用户信息分页浏览 -->
+<div id="table-wrap">
+    <table>
+        <thead>
+        <tr>
+            <th>编号</th>
+            <th>登录账号</th>
+            <th>姓名</th>
+            <th>手机号</th>
+            <th>创建时间</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+    </table>
+    <div id="page-bar"></div>
+</div>
+
+<!-- 新增弹窗 -->
+<div id="add-box" style="display:none;">
+    <h3>新增用户</h3>
+    <form id="add-form">
+        <div>
+            <span>登录账号：</span>
+            <input type="text" name="username" placeholder="字母开头，字母数字">
+        </div>
+        <div>
+            <span>姓名：</span>
+            <input type="text" name="name">
+        </div>
+        <div>
+            <span>手机号：</span>
+            <input type="text" name="phone">
+        </div>
+        <div>
+            <span>密码：</span>
+            <input type="password" name="password" placeholder="至少6位，仅允许字母和数字">
+        </div>
+        <div>
+            <span>确认密码：</span>
+            <input type="password" name="pwdRepeat">
+        </div>
+        <div>
+            <button type="button" onclick="handleAdd()">提交</button>
+            <button type="button" onclick="closeAddBox()">取消</button>
+        </div>
+    </form>
+</div>
+
+<!-- 编辑弹窗 -->
+<div id="edit-box" style="display:none;">
+    <h3>编辑用户</h3>
+    <form id="edit-form">
+        <input type="hidden" name="id">
+        <div>
+            <span>登录账号：</span>
+            <input type="text" name="username">
+        </div>
+        <div>
+            <span>姓名：</span>
+            <input type="text" name="name">
+        </div>
+        <div>
+            <span>手机号：</span>
+            <input type="text" name="phone">
+        </div>
+        <div>
+            <button type="button" onclick="handleEditSave()">提交</button>
+            <button type="button" onclick="closeEditBox()">取消</button>
+        </div>
+    </form>
+</div>
+
+<!-- 修改密码弹窗 -->
+<div id="pwd-box" style="display:none;">
+    <h3>修改密码</h3>
+    <form id="pwd-form">
+        <input type="hidden" name="id">
+        <div>
+            <span>新密码：</span>
+            <input type="password" name="newPwd" placeholder="至少6位，仅允许字母和数字">
+        </div>
+        <div>
+            <span>确认密码：</span>
+            <input type="password" name="pwdRepeat">
+        </div>
+        <div>
+            <button type="button" onclick="handleUpdatePwd()">确认修改</button>
+            <button type="button" onclick="closePwdBox()">取消</button>
+        </div>
+    </form>
+</div>
+
+<script src="../js/axios.min.js"></script>
+<script src="../js/common.js"></script>
+<script>
+    // ===================== 1. 页面基础列表加载（最先执行的核心入口查询） =====================
+    // ==== 分页加载用户列表 ====
+    async function loadPage(pageNo) {
+        try {
+            // 1.请求分页用户数据
+
+            // 2.业务码校验，失败直接返回
+
+            // 3.循环生成表格行
+
+            // 4.渲染分页按钮
+
+            // 5. 显示列表
+
+        } catch (err) {
+
+        }
+    }
+
+    // ===================== 2. 列表操作：新增用户 =====================
+    // ==== 打开新增用户弹窗 ====
+    function openAdd() {
+
+    }
+
+    // ==== 关闭新增用户弹窗 ====
+    function closeAddBox() {
+
+    }
+
+    // ==== 提交新增用户 ====
+    async function handleAdd() {
+        // 1.提取表单元素及参数
+
+        // 2.参数非空与格式校验
+
+        try {
+            // 3.1 提交新增请求
+
+            // 3.2 业务失败：提示、退出
+
+            // 3.3 业务成功：提示、关闭弹窗、刷新列表
+
+        } catch (err) {
+
+        }
+    }
+
+    // ===================== 3. 列表操作：编辑用户 =====================
+    // ==== 打开编辑用户弹窗 ====
+    async function openEdit(id) {
+        try {
+            // 1.根据id查询用户详情
+
+            // 2.表单数据回填
+
+            // 3.切换弹窗视图
+
+        } catch (err) {
+
+        }
+    }
+
+    // ==== 关闭编辑用户弹窗 ====
+    function closeEditBox() {
+
+    }
+
+    // ==== 保存编辑用户 ====
+    async function handleEditSave() {
+        // 1.提取表单元素及参数
+
+        // 2.参数非空校验
+
+        try {
+            // 3.1 提交更新请求
+
+            // 3.2 业务失败：提示、退出
+
+            // 3.3 业务成功：提示、关闭弹窗、刷新列表
+
+        } catch (err) {
+
+        }
+    }
+
+    // ===================== 4. 列表操作：修改密码 =====================
+    // ==== 打开修改密码弹窗 ====
+    function openPwdBox(id) {
+
+    }
+
+    // ==== 关闭修改密码弹窗 ====
+    function closePwdBox() {
+
+    }
+
+    // ==== 提交修改密码 ====
+    async function handleUpdatePwd() {
+        // 1.提取表单元素及参数
+
+        // 2.参数非空与格式校验
+
+        try {
+            // 3.1 提交密码更新请求
+
+            // 3.2 业务失败提示
+
+            // 3.3 业务成功：提示、关闭弹窗、刷新列表
+
+        } catch (err) {
+
+        }
+    }
+
+    // ===================== 5. 列表操作：删除用户 =====================
+    // ==== 删除指定用户 ====
+    async function handleDelete(id) {
+        // 1.二次确认弹窗，防止误触
+
+        try {
+            // 2.1 提交删除请求
+
+            // 2.2 业务失败：提示、退出
+
+            // 2.3 业务成功：提示、刷新列表
+
+        } catch (err) {
+
+        }
+    }
+
+    // ===================== 页面初始化入口（脚本最底部） =====================
+    // 页面加载完成初始化菜单与第一页列表
+    renderTopMenu();
+    loadPage(1);
+</script>
+</body>
+</html>
