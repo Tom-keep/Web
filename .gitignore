@@ -18,7 +18,7 @@
 
 # 忽略 IDEA 本地配置
 .idea/
-*。iml
+*.iml
 
 ## 保留项目运行需要的 IDEA 配置,方便队友直接使用 IDEA 打开项目(本次不采用)
 #!/.idea/modules.xml
@@ -35,3 +35,11 @@ Thumbs.db
 #用 git check-ignore -v src/c3p0-config.xml out/ .idea/workspace.xml检查是否排除文件
 
 
+
+#首次提交前，取消添加某个文件	git rm --cached -- 文件名
+#首次提交前，取消添加某个目录	git rm -r --cached -- 目录名
+#首次提交前，全部重新添加	git rm -r --cached -- .
+#已有历史提交，取消本次暂存	git restore --staged 文件名
+#已有历史提交，取消本次全部暂存	git restore --staged .
+#git remote add origin https://github.com/Tom-keep/Web.git初始化仓库
+#git push -u origin main推送代码
