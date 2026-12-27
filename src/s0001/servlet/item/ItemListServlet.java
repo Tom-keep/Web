@@ -21,9 +21,9 @@ public class ItemListServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         try {
             // 调用业务层执行分页查询
-
+                List<Item> dataList = itemService.list();
             // 将查询结果以JSON输出给前端
-
+                JsonUtil.success(response, "查询商品列表成功", dataList);
         } catch (Exception e) {
             // 捕获异常，打印堆栈便于调试
             e.printStackTrace();
