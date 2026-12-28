@@ -21,17 +21,24 @@ public class UserUpdatePwdServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         // 1. 获取待修改密码用户的id、新密码
         // 是否需要提供旧密码，由业务规则确定；如果需要提供旧密码的话，修改密码服务中需要加入旧密码正确性判定
-
+        request.setCharacterEncoding("UTF-8");
+        String newPwd = request.getParameter("newPwd");
         // 2. 利用工具类FormCheckUtil校验及类型转换，密码至少6位，仅允许字母和数字
-
+        FormCheckUtil check = new FormCheckUtil();
+        Integer id = check.checkInt(request.getParameter("id"), 1, Integer.MAX_VALUE, "用户编号");
+        check.checkRegex(newPwd, "新密码", "^[a-zA-z0-9]{6,}$", "密码至少6位,仅允许字母和数字");
         // 3.校验出错，向前端返回参数错误JSON响应
-
+        if (check.hasError()){
+            String msg = String.join(";", check.getErrorList());
+            JsonUtil.fail(response, Code.PARAM_ERROR, msg);
+            return;
+        }
         // 4.调用业务层修改指定id用户密码，将操作结果以JSON输出给前端
         try {
             // 4.1调用业务服务，修改指定ID用户的密码，是否需要代入旧密码由规则确定
-
+                userService.updatePassword(id, newPwd.trim());
             // 4.2向前端返回成功JSON响应
-
+                JsonUtil.success(response, "重置密码成功");
         } catch(BizRuntimeException e){
             // 捕获业务异常，打印堆栈便于调试
             e.printStackTrace();

@@ -22,9 +22,9 @@ public class UserListServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         try {
             // 调用业务层执行分页查询
-
+            List<User> dataList = userService.list();
             // 将查询结果以JSON输出给前端
-
+            JsonUtil.success(response, "查询用户列表成功", dataList);
         } catch(BizRuntimeException e){
             e.printStackTrace();
             JsonUtil.fail(response, e.getCode(), e.getMessage());
