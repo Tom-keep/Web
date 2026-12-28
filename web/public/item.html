@@ -96,13 +96,21 @@
     async function loadDataServlet(pageNo) {
         try {
             // axios发起GET请求，传递分页参数给Servlet
-
+            const resp = await axios.get("/public/item/list-page", {
+                params: {
+                    pageNo: pageNo,
+                    pageSize: PAGE_SIZE
+                }
+            });
             // 获取后端返回统一响应 {code, msg, data}
-
+            const res = resp.data;
             // 业务码校验：业务处理失败，弹窗提示，返回null
-
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return null;
+            }
             // 业务成功，返回data中的分页结果对象
-
+            return res.data;
         } catch (err) {
             // 捕获网络错误、跨域、404、500等请求层面异常
             console.error("访问servlet异常", err);
@@ -118,7 +126,18 @@
      */
     // 参考《5.1 Ajax.pptx - 03从 js 对象中读取数据》,
     function renderTable(itemList) {
-
+        const tbody = $("table-body");
+        tbody.replaceChildren();
+        itemList.forEach(item => {
+            const tr = tbody.insertRow();
+            tr.insertCell().textContent = item.id;
+            tr.insertCell().textContent = item.name;
+            tr.insertCell().textContent = item.price;
+            tr.insertCell().textContent = item.stock;
+            tr.insertCell().textContent = item.category;
+            tr.insertCell().textContent = item.status;
+            tr.insertCell().textContent = item.prodate ?? "";
+        });
     }
 
     /**
@@ -128,15 +147,20 @@
     // 参考《5.1 Ajax.pptx - 03从 js 对象中读取数据》
     async function loadPage(pageNo) {
         // 从 Servlet 接口读取数据
-
+        const page = await loadDataServlet(pageNo);
         // 数据加载失败处理
-
+        if (!page) {
+            return;
+        }
         // 渲染表格
-
+        renderTable(page.list);
         // 渲染分页栏
-
+        if (page.totalCount > 0) {
+            renderPageBar(page, "loadPage");
+        } else {
+            $("page-bar").textContent = "暂无商品";
+        }
     }
-
     // 加载渲染第1页
     loadPage(1);
 

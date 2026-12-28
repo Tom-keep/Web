@@ -106,51 +106,162 @@
 <script src="../js/axios.min.js"></script>
 <script src="../js/common.js"></script>
 <script>
+    // 控制各个窗口的显示和隐藏
+    function showPanel(active) {
+        const ids = [
+            "table-wrap",
+            "add-box",
+            "edit-box",
+            "pwd-box"
+        ];
+
+        for (const id of ids) {
+            $(id).style.display = id === active ? "block" : "none";
+        }
+    }
+    //因为新增，修改用户和密码都要参数非空校验，所以封装一个函数
+    function checkParams(params) {
+
+        if (params.has("username")) {
+            const username = params.get("username").trim();
+            const name = params.get("name").trim();
+            const phone = params.get("phone").trim();
+
+            if (!username || !name) {
+                return "登录账号和姓名不能为空";
+            }
+
+            if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(username)) {
+                return "账号必须以字母开头，只能包含字母和数字";
+            }
+
+            if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+                return "手机号格式不正确";
+            }
+
+            params.set("username", username);
+            params.set("name", name);
+            params.set("phone", phone);
+        }
+
+        if (params.has("pwdRepeat")) {
+            const pwd = params.get("password") ?? params.get("newPwd");
+            const repeat = params.get("pwdRepeat");
+
+            if (!pwd || !repeat) {
+                return "密码和确认密码不能为空";
+            }
+
+            if (!/^[a-zA-Z0-9]{6,}$/.test(pwd)) {
+                return "密码至少6位，只能包含字母和数字";
+            }
+
+            if (pwd !== repeat) {
+                return "两次密码不一致";
+            }
+        }
+
+        return "";
+    }
+
+
     // ===================== 1. 页面基础列表加载（最先执行的核心入口查询） =====================
     // ==== 分页加载用户列表 ====
     async function loadPage(pageNo) {
         try {
             // 1.请求分页用户数据
-
+            const resp = await axios.get("/admin/user/list-page", {
+                params: {
+                    pageNo: pageNo,
+                    pageSize: PAGE_SIZE
+                }
+            });
             // 2.业务码校验，失败直接返回
+            const res = resp.data;
 
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
+
+            const page = res.data;
+            const tbody = $("table-body");
+
+            tbody.replaceChildren();
             // 3.循环生成表格行
+            for (const user of page.list) {
+                const tr = tbody.insertRow();
+
+                tr.insertCell().textContent = user.id;
+                tr.insertCell().textContent = user.username;
+                tr.insertCell().textContent = user.name;
+                tr.insertCell().textContent = user.phone ?? "";
+                tr.insertCell().textContent = user.createTime ?? "";
+
+                const id = Number(user.id);
+
+                tr.insertCell().innerHTML = `
+                <button onclick="openEdit(${id})">编辑</button>
+                <button onclick="openPwdBox(${id})">修改密码</button>
+                <button onclick="handleDelete(${id})">删除</button>
+            `;
+            }
 
             // 4.渲染分页按钮
+            if (page.totalCount) {
+                renderPageBar(page, "loadPage");
+            } else {
+                $("page-bar").textContent = "暂无用户";
+            }
 
             // 5. 显示列表
-
+            showPanel("table-wrap");
         } catch (err) {
-
+            console.error(err);
+            alert("用户列表加载失败");
         }
     }
 
     // ===================== 2. 列表操作：新增用户 =====================
     // ==== 打开新增用户弹窗 ====
     function openAdd() {
-
+        $("add-form").reset();
+        showPanel("add-box");
     }
 
     // ==== 关闭新增用户弹窗 ====
     function closeAddBox() {
-
+        showPanel("table-wrap");
     }
 
     // ==== 提交新增用户 ====
     async function handleAdd() {
         // 1.提取表单元素及参数
-
+        const form = $("add-form");
+        const params = new URLSearchParams(new FormData(form));
         // 2.参数非空与格式校验
-
+        const err = checkParams(params);
+        if (err) {
+            alert(err);
+            return;
+        }
+        params.delete("pwdRepeat");
         try {
             // 3.1 提交新增请求
-
+            const resp = await axios.post("/admin/user/insert", params);
+            const res = resp.data;
             // 3.2 业务失败：提示、退出
-
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
             // 3.3 业务成功：提示、关闭弹窗、刷新列表
-
+            alert(res.msg);
+            closeAddBox();
+            await loadPage(1);
         } catch (err) {
-
+            console.error(err);
+            alert("新增用户失败");
         }
     }
 
@@ -159,82 +270,147 @@
     async function openEdit(id) {
         try {
             // 1.根据id查询用户详情
+            const resp = await axios.get("/admin/user/get", {
+                params: {
+                    id: id
+                }
+            });
+
+            const res = resp.data;
+
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
 
             // 2.表单数据回填
+            const user = res.data;
+            const form = $("edit-form");
+            const elements = form.elements;
+
+            elements.id.value = user.id;
+            elements.username.value = user.username;
+            elements.name.value = user.name;
+            elements.phone.value = user.phone ?? "";
 
             // 3.切换弹窗视图
+            showPanel("edit-box");
 
         } catch (err) {
-
+            console.error(err);
+            alert("查询用户失败");
         }
     }
 
     // ==== 关闭编辑用户弹窗 ====
     function closeEditBox() {
-
+        showPanel("table-wrap");
     }
 
     // ==== 保存编辑用户 ====
     async function handleEditSave() {
         // 1.提取表单元素及参数
-
+        const form = $("edit-form");
+        const params = new URLSearchParams(new FormData(form));
         // 2.参数非空校验
-
+        const err = checkParams(params);
+        if (err) {
+            alert(err);
+            return;
+        }
         try {
             // 3.1 提交更新请求
+            const resp = await axios.post("/admin/user/update", params);
+            const res = resp.data;
 
             // 3.2 业务失败：提示、退出
-
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
             // 3.3 业务成功：提示、关闭弹窗、刷新列表
-
+            alert(res.msg);
+            closeEditBox();
+            loadPage(1);
         } catch (err) {
-
+            console.error(err);
+            alert("修改用户失败");
         }
     }
 
     // ===================== 4. 列表操作：修改密码 =====================
     // ==== 打开修改密码弹窗 ====
     function openPwdBox(id) {
+        const form = $("pwd-form");
+        form.reset();
+        form.elements.id.value = id;
 
+        showPanel("pwd-box");
     }
 
     // ==== 关闭修改密码弹窗 ====
     function closePwdBox() {
-
+        showPanel("table-wrap");
     }
 
     // ==== 提交修改密码 ====
     async function handleUpdatePwd() {
         // 1.提取表单元素及参数
-
+        const form = $("pwd-form");
+        const params = new URLSearchParams(new FormData(form));
         // 2.参数非空与格式校验
-
+        const err = checkParams(params);
+        if (err) {
+            alert(err);
+            return;
+        }
+        params.delete("pwdRepeat");
         try {
             // 3.1 提交密码更新请求
-
+            const resp = await axios.post("/admin/user/update-pwd", params);
+            const res = resp.data;
             // 3.2 业务失败提示
-
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
             // 3.3 业务成功：提示、关闭弹窗、刷新列表
-
+            alert(res.msg);
+            closePwdBox();
+            loadPage(1);
         } catch (err) {
-
+            console.error(err);
+            alert("修改密码失败");
         }
     }
 
     // ===================== 5. 列表操作：删除用户 =====================
     // ==== 删除指定用户 ====
+    // ===================== 5. 列表操作：删除用户 =====================
+    // ==== 删除指定用户 ====
     async function handleDelete(id) {
         // 1.二次确认弹窗，防止误触
-
+        if (!confirm("确定删除该用户？")) {
+            return;
+        }
         try {
             // 2.1 提交删除请求
-
+            const params = new URLSearchParams({
+                id: id
+            });
+            const resp = await axios.post("/admin/user/delete", params);
+            const res = resp.data;
             // 2.2 业务失败：提示、退出
-
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
             // 2.3 业务成功：提示、刷新列表
-
+            alert(res.msg);
+            loadPage(1);
         } catch (err) {
-
+            console.error(err);
+            alert("删除用户失败");
         }
     }
 

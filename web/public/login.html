@@ -27,7 +27,59 @@
 <script src="../js/common.js"></script>
 
 <script>
+    // 用户登录
+    async function doLogin() {
+        // 1.获取表单参数
+        const form = $("login-form");
+        const params = new URLSearchParams(new FormData(form));
 
+        const username = params.get("username").trim();
+        const password = params.get("password");
+
+        // 2.参数非空校验
+        if (!username || !password.trim()) {
+            alert("请输入用户名和密码");
+            return;
+        }
+
+        params.set("username", username);
+
+        try {
+            // 3.1 发起登录POST请求
+            const resp = await axios.post("/public/login", params);
+
+            // 3.2 获取后端返回的结果
+            const res = resp.data;
+
+            // 3.3 业务失败，提示并退出
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
+
+            // 3.4 获取登录用户信息
+            const user = res.data;
+
+            // 3.5 保存登录用户信息
+            LoginUtil.save(user);
+
+            // 3.6 根据用户角色跳转对应页面
+            if (user.role === "admin") {
+                location.href = baseUrl + "/admin/user.html";
+            } else if (user.role === "user") {
+                location.href = baseUrl + "/user/index.html";
+            }
+
+        } catch (err) {
+            console.error(err);
+            alert("登录请求异常");
+        }
+    }
+
+    // 重置登录表单
+    function resetLoginForm() {
+        $("login-form").reset();
+    }
 
 </script>
 </body>

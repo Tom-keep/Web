@@ -33,14 +33,31 @@ const Code = {
 /**
  *  有完成后端 api 授权访问控制的同学，打开此注释，完善代码
  */
-// axios.interceptors.response.use(res => {
-//     // 未登录或无权访问，跳转到登录页
-//
-//     // 已登录无授权用户，根据各自角色跳转到各自的默认页面
-//
-//     // 其他放行
-//
-// });
+axios.interceptors.response.use(resp => {
+    const code = resp.data?.code;
+    // 未登录或无权访问，跳转到登录页
+    if (code === Code.NO_LOGIN) {
+        LoginUtil.clear();
+        location.replace(baseUrl + "/public/login.html");
+    }
+
+    // 已登录无授权用户，根据各自角色跳转到各自的默认页面
+    else if (code === Code.PERM_DENY) {
+        alert("当前账号无权访问");
+
+        const user = LoginUtil.getUser();
+
+        if (user?.role === "admin") {
+            location.replace(baseUrl + "/admin/item.html");
+        } else if (user?.role === "user") {
+            location.replace(baseUrl + "/user/index.html");
+        } else {
+            location.replace(baseUrl + "/public/login.html");
+        }
+    }
+    // 其他放行
+    return resp;
+});
 
 
 /**
@@ -153,14 +170,29 @@ function renderTopMenu() {
     const topMenu = $("top-menu");
     if (!topMenu) return;
 
-    topMenu.innerHTML = `
-        <div>
-            <a href="${baseUrl}/admin/item.html">商品管理</a>
-            <a href="#">订单管理</a>
-            <a href="#">分类管理</a>
-            <a href="#">客户管理</a>
-            <a href="${baseUrl}/admin/admin.html">用户管理</a>
-            <a href="javascript:logout()">注销登录</a>
-        </div>
-    `;
+    const user = LoginUtil.getUser();
+    // 先判断是否登录，再访问 user.role。
+    if (!user || !["admin", "user"].includes(user.role)) {
+        topMenu.innerHTML = '<a href="../public/login.html">登录</a>';
+        return;
+    }
+
+    topMenu.textContent = "欢迎您，" + user.username + " ";
+    if (user.role === "admin") {
+        topMenu.insertAdjacentHTML("beforeend", `
+            <a href="../admin/item.html">商品管理</a>
+            <a href="../admin/user.html">用户管理</a>
+        `);
+    } else {
+        topMenu.insertAdjacentHTML("beforeend", `
+            <a href="../user/index.html#profile">个人资料</a>
+            <a href="../user/index.html#password">修改密码</a>
+        `);
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "注销登录";
+    button.onclick = () => LoginUtil.logout();
+    topMenu.append(button);
+
 }

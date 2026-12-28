@@ -7,11 +7,85 @@
 <body>
 <h2>这里注册用户的会员中心</h2>
 <div id="top-menu"></div>
+<!-- 个人资料 -->
+<div id="profile" hidden>
+    <h3>个人资料</h3>
+    <p>用户名：<span id="username"></span></p>
+    <p>姓名：<span id="name"></span></p>
+</div>
+
+<!-- 修改密码 -->
+<div id="password" hidden>
+    <h3>修改密码</h3>
+    <form id="pwd-form">
+        新密码：
+        <input type="password" name="newPwd" required>
+        <button type="submit">确认修改</button>
+    </form>
+</div>
 
 <script src="../js/axios.min.js"></script>
 <script src="../js/common.js"></script>
 <script>
+    // 渲染顶部菜单
     renderTopMenu();
-</script>
+
+    // 获取当前登录用户
+    const user = LoginUtil.getUser();
+
+    // 显示个人资料
+    $("username").textContent = user?.username || "";
+    $("name").textContent = user?.name || "未填写";
+
+    // 根据链接切换显示内容
+    function showPage() {
+        $("profile").hidden = location.hash !== "#profile";
+        $("password").hidden = location.hash !== "#password";
+
+        if ($("password").hidden) {
+            $("pwd-form").reset();
+        }
+    }
+
+    // 监听网址中#后面的内容变化
+    window.addEventListener("hashchange", showPage);
+
+    // 页面首次加载
+    showPage();
+
+    // 修改密码
+    $("pwd-form").onsubmit = async function (event) {
+        // 阻止表单默认提交
+        event.preventDefault();
+
+        // 获取表单参数
+        const params = new URLSearchParams(new FormData(this));
+
+        try {
+            // 发起POST请求
+            const resp = await axios.post(
+                "/user/user/update-pwd", params
+            );
+
+            // 获取后端响应
+            const res = resp.data;
+
+            // 登录失效和权限不足由公共拦截器处理
+            if (res.code === Code.NO_LOGIN ||
+                res.code === Code.PERM_DENY) {
+                return;
+            }
+
+            // 提示操作结果
+            alert(res.msg);
+
+            // 修改成功，清空表单
+            if (res.code === Code.SUCCESS) {
+                this.reset();
+            }
+        } catch (err) {
+            alert("修改密码请求失败");
+        }
+    };</script>
 </body>
 </html>

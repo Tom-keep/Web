@@ -98,22 +98,63 @@
 <script src="../js/axios.min.js"></script>
 <script src="../js/common.js"></script>
 <script>
+    // 控制列表、详情、编辑窗口的显示
+    const fields = [
+        "id", "name", "price", "stock",
+        "category", "status", "prodate"
+    ];
+    function showPanel(active) {
+        for (const id of ["table-wrap", "item-view", "form-box"]) {
+            $(id).style.display = id === active ? "block" : "none";
+        }
+    }
     // ===================== 1. 页面基础列表加载（最先执行的核心入口查询） =====================
     // ==== 分页加载商品列表 ====
     async function loadPage(pageNo) {
         try {
             // 1.请求分页商品数据
-
+            const resp = await axios.get("/admin/item/list-page", {
+                params: {
+                    pageNo: pageNo,
+                    pageSize: PAGE_SIZE
+                }
+            });
             // 2.业务码校验，失败直接返回
+            const res = resp.data;
 
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
+            const page = res.data;
+            const tbody = $("table-body");
+            tbody.replaceChildren();
             // 3.循环生成表格行
+            for (const item of page.list) {
+                const tr = tbody.insertRow();
 
+                for (const key of fields) {
+                    tr.insertCell().textContent = item[key] ?? "";
+                }
+
+                const id = Number(item.id);
+                tr.insertCell().innerHTML = `
+                <button onclick="openView(${id})">详情</button>
+                <button onclick="openEdit(${id})">编辑</button>
+                <button onclick="handleDelete(${id})">删除</button>
+            `;
+            }
             // 4.渲染分页按钮
-
+            if (page.totalCount) {
+                renderPageBar(page, "loadPage");
+            } else {
+                $("page-bar").textContent = "暂无商品";
+            }
             // 5. 显示列表
-
+            showPanel("table-wrap");
         } catch (err) {
-
+            console.error(err);
+            alert("商品列表加载失败");
         }
     }
 
@@ -122,87 +163,200 @@
     async function openView(id) {
         try {
             // 根据id查询商品详情
+            const resp = await axios.get("/public/item/get", {
+                params: {
+                    id: id
+                }
+            });
 
+            const res = resp.data;
+
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
+            const item = res.data;
+            if (!item) return;
             // 逐个给详情DOM赋值
-
+            $("view-id").textContent = item.id;
+            $("view-name").textContent = item.name;
+            $("view-price").textContent = item.price;
+            $("view-stock").textContent = item.stock;
+            $("view-category").textContent = item.category;
+            $("view-status").textContent = item.status;
+            $("view-prodate").textContent = item.prodate ?? "";
             // 切换详情视图
-
+            showPanel("item-view");
         } catch (err) {
-
+            console.error(err);
+            alert("商品查询失败");
         }
     }
 
     // ==== 关闭商品详情页面 ====
     function closeView() {
-
+        showPanel("table-wrap");
     }
 
     // ===================== 3. 新增/编辑表单弹窗（成对开闭放一起） =====================
     // ==== 打开新增商品弹窗 ====
     function openAdd() {
-
+        const form = $("item-form");
+        form.reset();
+        form.elements.id.value = "";
+        $("form-title").textContent = "新增商品";
+        showPanel("form-box");
     }
 
     // ==== 打开编辑商品弹窗 ====
     async function openEdit(id) {
         try {
             // 根据id查询单条商品
-
+            const resp = await axios.get("/public/item/get", {
+                params: {
+                    id: id
+                }
+            });
+            const res = resp.data;
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
+            const item = res.data;
             // 业务失败：提示、直接退出
-
+            if (!item) return;
             // 表单赋值回填
+            const form = $("item-form");
+            const elements = form.elements;
+            elements.id.value = item.id;
+            elements.name.value = item.name;
+            elements.price.value = item.price;
+            elements.stock.value = item.stock;
+            elements.category.value = item.category;
 
             // 回显单选框状态
-
+            elements.status.value = item.status;
+            elements.prodate.value = item.prodate ?? "";
             // 切换编辑弹窗视图
+            $("form-title").textContent = "编辑商品";
 
+            showPanel("form-box");
         } catch (err) {
-
+            console.error(err);
+            alert("获取商品信息失败");
         }
     }
 
     // ==== 关闭新增/编辑弹窗 ====
     function closeForm() {
-
+        showPanel("table-wrap");
     }
 
+
+    // 提交商品操作
+    async function submitItem(url, params) {
+        try {
+            // 发送POST请求
+            const resp = await axios.post(url, params);
+
+            const res = resp.data;
+
+            // 业务失败
+            if (res.code !== Code.SUCCESS) {
+                alert(res.msg);
+                return;
+            }
+
+            // 操作成功
+            alert(res.msg);
+
+            closeForm();
+
+            // 刷新列表
+            await loadPage(1);
+
+        } catch (err) {
+            console.error(err);
+            alert("商品操作失败");
+        }
+    }
     // ===================== 4. 数据写操作：保存、删除（修改后端数据） =====================
     // ==== 保存（新增/修改）====
     async function handleSave() {
         // 1.提取表单元素参数值
+        const form = $("item-form");
+        const params = new URLSearchParams(new FormData(form));
+
+        const id = params.get("id");
+        const name = params.get("name").trim();
+        const price = params.get("price").trim();
+        const stock = params.get("stock").trim();
+        const category = params.get("category");
+        const status = params.get("status");
+        const prodate = params.get("prodate");
+
+        params.set("name", name);
+        params.set("price", price);
+        params.set("stock", stock);
 
         // 2.非空校验
+        if (!name || !price || !stock ||
+            !category || !status || !prodate) {
+
+            alert("所有字段不能为空");
+            return;
+        }
 
         // 3.价格校验：正数，最多两位小数
+        const priceReg = /^(0|[1-9]\d{0,5})(\.\d{1,2})?$/;
+
+        if (!priceReg.test(price) || Number(price) <= 0) {
+            alert("单价应为0.01到999999.99，最多两位小数");
+            return;
+        }
 
         // 4.库存校验：非负整数
+        const stockReg = /^(0|[1-9]\d*)$/;
 
+        if (!stockReg.test(stock) || Number(stock) > 2147483647) {
+            alert("库存必须填写有效的非负整数");
+            return;
+        }
         // 5.根据ID是否有值判断新增还是修改（用以复用表单界面）
-
+        const url = id
+            ? "/admin/item/update"
+            : "/admin/item/insert";
         try {
             // 6.1 提交密码更新请求
-
+            await submitItem(url, params);
             // 6.2 业务失败提示
 
             // 6.3 业务成功：提示、关闭弹窗、刷新列表
 
         } catch (err) {
-
+            console.error(err);
+            alert("获取商品信息失败");
         }
     }
 
     // ==== 删除指定商品 ====
     async function handleDelete(id) {
         // 二次确认弹窗
+        if (!confirm("确定删除该商品？")) {
+            return;
+        }
         try {
             // 组装删除参数发起post请求
-
+            const params = new URLSearchParams({
+                id: id
+            });
             // 业务失败:提示、退出
 
             // 成功:提示，重新加载数据
-
+            await submitItem("/admin/item/delete", params);
         } catch (err) {
-
+            console.error(err);
+            alert("获取商品信息失败");
         }
     }
 
