@@ -1,5 +1,6 @@
 package s0001.servlet.item;
 
+import s0001.exception.BizRuntimeException;
 import s0001.model.Item;
 import s0001.service.ItemService;
 import s0001.utils.Code;
@@ -36,7 +37,10 @@ public class ItemGetByIdServlet extends HttpServlet {
                 Item item = itemService.getById(id);
             // 3.2向前端返回成功JSON响应
                 JsonUtil.success(response, "查询商品成功", item);
-        } catch (Exception e) {
+        }catch (BizRuntimeException e) {
+            e.printStackTrace();
+            JsonUtil.fail(response, e.getCode(), e.getMessage());
+        }catch (Exception e) {
             // 捕获其他异常，打印堆栈便于调试
             e.printStackTrace();
             // 向前端返回统一的服务器错误JSON响应

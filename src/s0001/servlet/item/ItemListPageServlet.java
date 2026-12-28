@@ -35,9 +35,9 @@ public class ItemListPageServlet extends HttpServlet {
         // 3.调用业务层执行分页查询，将查询结果以JSON输出给前端，注意捕获异常
         try {
             // 3.1 调用业务层执行分页查询
-            Page<Item> page = itemService.listPageOnSale(pageNo, pageSize);
+            Page<Item> page = itemService.listPage(pageNo, pageSize);
             // 3.2 将查询结果以JSON输出给前端
-            JsonUtil.success(response, "分页查询上架商品列表成功", page);
+            JsonUtil.success(response, "分页查询商品列表成功", page);
         } catch (Exception e) {
             // 捕获异常，打印堆栈便于调试
             e.printStackTrace();

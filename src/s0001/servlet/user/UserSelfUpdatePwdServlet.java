@@ -44,11 +44,11 @@ public class UserSelfUpdatePwdServlet extends HttpServlet {
         // 4.调用业务层修改指定id用户密码，将操作结果以JSON输出给前端
         try {
             // 4.1 从会话中提取当前用户账号id
-            userService.updatePassword(loginUser.getId(), newPwd.trim());
+            Integer id = loginUser.getId();
             // 4.2调用业务服务，修改当前用户的密码，是否需要代入旧密码由规则确定
-
+            userService.updatePassword(id, newPwd.trim());
             // 4.3向前端返回成功JSON响应
-
+            JsonUtil.success(response, "修改密码成功");
         } catch(BizRuntimeException e){
             // 捕获业务异常，打印堆栈便于调试
             e.printStackTrace();

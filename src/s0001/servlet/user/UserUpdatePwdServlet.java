@@ -26,7 +26,7 @@ public class UserUpdatePwdServlet extends HttpServlet {
         // 2. 利用工具类FormCheckUtil校验及类型转换，密码至少6位，仅允许字母和数字
         FormCheckUtil check = new FormCheckUtil();
         Integer id = check.checkInt(request.getParameter("id"), 1, Integer.MAX_VALUE, "用户编号");
-        check.checkRegex(newPwd, "新密码", "^[a-zA-z0-9]{6,}$", "密码至少6位,仅允许字母和数字");
+        check.checkRegex(newPwd, "新密码", "^[a-zA-Z0-9]{6,}$", "密码至少6位,仅允许字母和数字");
         // 3.校验出错，向前端返回参数错误JSON响应
         if (check.hasError()){
             String msg = String.join(";", check.getErrorList());

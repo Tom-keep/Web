@@ -22,7 +22,8 @@ public class UserGetByIdServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         // 1.获取表单参数id，利用工具类FormCheckUtil进行校验及类型转换
         FormCheckUtil check = new FormCheckUtil();
-        int id = check.checkInt(request.getParameter("id"), 1, Integer.MAX_VALUE, "用户编号");
+        //空指针异常处理用Integer
+        Integer id = check.checkInt(request.getParameter("id"), 1, Integer.MAX_VALUE, "用户编号");
         // 2.校验出错，向前端返回参数错误JSON响应
         if (check.hasError()) {
             String msg = String.join("；", check.getErrorList());
