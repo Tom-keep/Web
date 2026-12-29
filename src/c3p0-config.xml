@@ -3,7 +3,7 @@
     <default-config>
         <property name="driverClass">com.mysql.cj.jdbc.Driver</property>
         <property name="jdbcUrl">
-            jdbc:mysql://localhost:3306/jdbc?serverTimezone=GMT%2B8&amp;useSSL=false&amp;characterEncoding=utf8
+            jdbc:mysql://localhost:3307/jdbc?serverTimezone=GMT%2B8&amp;useSSL=false&amp;characterEncoding=utf8
         </property>
         <property name="user">root</property>
         <property name="password">123456</property>
