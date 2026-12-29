@@ -14,7 +14,7 @@
 .env
 
 # 本地数据库配置，包含密码
-#/src/c3p0-config.xml
+/src/c3p0-config.xml
 
 # 忽略 IDEA 本地配置
 .idea/
