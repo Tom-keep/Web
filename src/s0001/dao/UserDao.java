@@ -82,11 +82,10 @@ public class UserDao {
     /**
      * 根据账号+密码联合查询
      */
-    public User getByUsernameAndPassword(String username, String password) {
+    public User getByUsernameAndPassword(String username) {
         try {
-            String sql = "select * from user where username=? and password=?";
-            return queryRunner.query(sql, new BeanHandler<>(User.class),
-                    username, password);
+            String sql = "select id, username, password ,role, name, avatar from user where username=?";
+            return queryRunner.query(sql, new BeanHandler<>(User.class), username);
         } catch (SQLException e) {
             throw new RuntimeException("账号密码查询异常", e);
         }

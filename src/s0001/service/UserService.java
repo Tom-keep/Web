@@ -9,6 +9,8 @@ import s0001.utils.Code;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import s0001.utils.PasswordUtil;
+import sun.security.util.Password;
 
 /**
  * 1. 仅处理依赖数据库数据的业务规则校验
@@ -24,8 +26,9 @@ public class UserService {
      * 登录专用：认证逻辑
      */
     public User login(String username, String password) {
-        User user = userDao.getByUsernameAndPassword(username, password);
-        if (user == null){
+        User user = userDao.getByUsernameAndPassword(username);
+        //加密后的密码匹配
+        if (user == null || !PasswordUtil.matches(password, user.getPassword())){
             throw new BizRuntimeException(Code.LOGIN_ERR, "用户名或密码错误");
         }
         user.setPassword(null);
@@ -55,6 +58,8 @@ public class UserService {
             throw new BizRuntimeException(Code.DUPLICATE, msg);
         }
         user.setCreateTime(new Date());
+        //密码加密
+        user.setPassword(PasswordUtil.hash(user.getPassword()));
         return userDao.insert(user);
     }
 
@@ -93,7 +98,9 @@ public class UserService {
      * @return 受影响行数
      */
     public int updatePassword(Integer targetUserId, String newPwd) {
-        int rows = userDao.updatePassword(targetUserId, newPwd);
+        //密码加密后存入数据库
+        String newPwd1 = PasswordUtil.hash(newPwd);
+        int rows = userDao.updatePassword(targetUserId, newPwd1);
         if (rows <= 0){
             throw new BizRuntimeException(Code.NOT_FOUND, "目标用户不存在，修改用户失败");
         }
