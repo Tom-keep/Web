@@ -21,9 +21,15 @@ import java.util.List;
  * 5. 所有方法添加完整JavaDoc注释
  * 6. 不再抛出受检SQLException，统一捕获封装运行时异常，上层Service无需声明throws
  */
-public class ItemDao {
+//传承父类
+public class ItemDao extends BaseDao<Item> {
+
+    public ItemDao() {
+        super(Item.class);
+    }
+
     // 全局QueryRunner，传入C3P0数据源，自动管理连接资源
-    private final QueryRunner queryRunner = new QueryRunner(JDBCUtils.getDataSource());
+    //private final QueryRunner queryRunner = new QueryRunner(JDBCUtils.getDataSource());
 
     /**
      * 查询全部商品数据
@@ -31,12 +37,7 @@ public class ItemDao {
      * @return List<Item> 商品实体集合，无数据返回空集合
      */
     public List<Item> list() {
-        try {
-            String sql = "select * from item";
-            return queryRunner.query(sql, new BeanListHandler<>(Item.class));
-        } catch (SQLException e) {
-            throw new RuntimeException("查询全部商品列表数据库异常", e);
-        }
+        return queryList("select * from item");
     }
 
     /**
@@ -46,14 +47,9 @@ public class ItemDao {
      * @return 当前页商品数据集合
      */
     public List<Item> listPage(int pageNo, int pageSize) {
-        try {
-            int offset = (pageNo - 1) * pageSize;
-            String sql = "select * from item order by id limit ?, ?";
-
-            return queryRunner.query(sql, new BeanListHandler<>(Item.class), offset, pageSize);
-        } catch (SQLException e) {
-            throw new RuntimeException("分页查询商品失败", e);
-        }
+        int offset = (pageNo - 1) * pageSize;
+        String sql = "select * from item order by id limit ?, ?";
+        return queryList(sql, offset, pageSize);
     }
 
 
@@ -64,15 +60,10 @@ public class ItemDao {
      * @return 当前页商品数据集合
      */
     public List<Item> listPageByStatus(String status, int pageNo, int pageSize) {
-        try {
-            int offset = (pageNo - 1) * pageSize;
-            // 先筛选状态，再分页。三个问号依次对应 status、offset 和 pageSize。
-            String sql = "select * from item where status=? order by id limit ?, ?";
-            return queryRunner.query(sql, new BeanListHandler<>(Item.class),
-                    status, offset, pageSize);
-        } catch (SQLException e) {
-            throw new RuntimeException("按状态分页查询商品失败", e);
-        }
+        int offset = (pageNo - 1) * pageSize;
+        String sql = "select * from item where status=? order by id limit ?, ?";
+        // 三个问号依次对应状态、跳过的记录数、每页条数。
+        return queryList(sql, status, offset, pageSize);
     }
 
     /**
@@ -80,13 +71,7 @@ public class ItemDao {
      * @return 数据表总数据行数
      */
     public int count() {
-        try {
-            String sql = "select count(*) from item";
-            Long total = queryRunner.query(sql, new ScalarHandler<Long>());
-            return total == null ? 0 : total.intValue();
-        } catch (SQLException e) {
-            throw new RuntimeException("统计商品总数失败", e);
-        }
+        return queryCount("select count(*) from item");
     }
 
     /**
@@ -94,13 +79,7 @@ public class ItemDao {
      * @return 数据表总数据行数
      */
     public int countByStatus(String status) {
-        try {
-            String sql = "select count(*) from item where status=?";
-            Long total = queryRunner.query(sql, new ScalarHandler<Long>(), status);
-            return total == null ? 0 : total.intValue();
-        } catch (SQLException e) {
-            throw new RuntimeException("按状态统计商品数失败", e);
-        }
+        return queryCount("select count(*) from item where status=?", status);
     }
 
     /**
@@ -110,12 +89,7 @@ public class ItemDao {
      * @return Item 匹配ID的商品实体；无匹配数据返回null
      */
     public Item getById(Integer id) {
-        try {
-            String sql = "select * from item where id=?";
-            return queryRunner.query(sql, new BeanHandler<>(Item.class), id);
-        } catch (SQLException e) {
-            throw new RuntimeException("按编号查询商品失败", e);
-        }
+        return queryOne("select * from item where id=?", id);
     }
 
     /**
@@ -124,12 +98,7 @@ public class ItemDao {
      * @return 匹配名称的商品，不存在返回null
      */
     public Item getByName(String name) {
-        try {
-            String sql = "select * from item where name=?";
-            return queryRunner.query(sql, new BeanHandler<>(Item.class), name);
-        } catch (SQLException e) {
-            throw new RuntimeException("按名称查询商品失败", e);
-        }
+        return queryOne("select * from item where name=?", name);
     }
 
     /**
@@ -139,18 +108,11 @@ public class ItemDao {
      * @return int 数据库自动生成的自增主键ID
      */
     public int insert(Item item) {
-        try {
-            String sql = "insert into item(name, price, stock, prodate, category, status) "
-                    + "values(?, ?, ?, ?, ?, ?)";
-            BigInteger autoId = queryRunner.insert(sql, new ScalarHandler<BigInteger>(),
-                    item.getName(), item.getPrice(), item.getStock(),
-                    item.getProdate(), item.getCategory(), item.getStatus());
-            int id = autoId.intValue();
-            item.setId(id);
-            return id;
-        } catch (SQLException e) {
-            throw new RuntimeException("新增商品失败", e);
-        }
+        String sql = "insert into item(name, price, stock, prodate, category, status) values(?, ?, ?, ?, ?, ?)";
+        int id = insertAndGetId(sql, item.getName(), item.getPrice(), item.getStock(),
+                item.getProdate(), item.getCategory(), item.getStatus());
+        item.setId(id);
+        return id;
     }
 
     /**
@@ -160,14 +122,9 @@ public class ItemDao {
      * @return int SQL执行受影响行数，匹配到数据修改成功返回1
      */
     public int update(Item item) {
-        try {
-            String sql = "update item set name=?, price=?, stock=?, prodate=?, "
-                    + "category=?, status=? where id=?";
-            return queryRunner.update(sql, item.getName(), item.getPrice(), item.getStock(),
-                    item.getProdate(), item.getCategory(), item.getStatus(), item.getId());
-        } catch (SQLException e) {
-            throw new RuntimeException("修改商品失败", e);
-        }
+        String sql = "update item set name=?, price=?, stock=?, prodate=?, category=?, status=? where id=?";
+        return executeUpdate(sql, item.getName(), item.getPrice(), item.getStock(),
+                item.getProdate(), item.getCategory(), item.getStatus(), item.getId());
     }
 
     /**
@@ -177,12 +134,7 @@ public class ItemDao {
      * @return 受影响行数
      */
     public int updateStatus(Integer id, String status) {
-        try {
-            String sql = "update item set status=? where id=?";
-            return queryRunner.update(sql, status, id);
-        } catch (SQLException e) {
-            throw new RuntimeException("修改商品状态失败", e);
-        }
+        return executeUpdate("update item set status=? where id=?", status, id);
     }
 
     /**
@@ -192,11 +144,6 @@ public class ItemDao {
      * @return int SQL执行受影响行数，删除成功返回1
      */
     public int delete(Integer id) {
-        try {
-            String sql = "delete from item where id=?";
-            return queryRunner.update(sql, id);
-        } catch (SQLException e) {
-            throw new RuntimeException("删除商品失败", e);
-        }
+        return executeUpdate("delete from item where id=?", id);
     }
 }
